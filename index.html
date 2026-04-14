@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Power Hub Zug — Webinar Summaries & Quizzes</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --card: #1a1a2e;
+    --accent: #e94560;
+    --accent2: #0f3460;
+    --text: #eaeaea;
+    --muted: #999;
+    --success: #2ecc71;
+    --wrong: #e74c3c;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 60px 20px 40px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    border-bottom: 3px solid var(--accent);
+  }
+  header h1 { font-size: 2.2em; margin-bottom: 10px; }
+  header p { color: var(--muted); font-size: 1.1em; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-top: 30px;
+    border-bottom: 2px solid #333;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  .tab {
+    flex: 1;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.95em;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-content { display: none; padding: 30px 0; }
+  .tab-content.active { display: block; }
+
+  /* Summary cards */
+  .summary-section {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+    border-left: 4px solid var(--accent);
+  }
+  .summary-section h2 {
+    color: var(--accent);
+    font-size: 1.3em;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .summary-section h3 {
+    color: #7ec8e3;
+    margin: 18px 0 10px;
+    font-size: 1.05em;
+  }
+  .summary-section ul {
+    padding-left: 22px;
+    margin-bottom: 10px;
+  }
+  .summary-section li { margin-bottom: 6px; }
+  .summary-section .highlight {
+    background: rgba(233,69,96,0.15);
+    border-left: 3px solid var(--accent);
+    padding: 10px 16px;
+    border-radius: 6px;
+    margin: 12px 0;
+    font-style: italic;
+  }
+  .key-actions {
+    background: rgba(46,204,113,0.1);
+    border-left: 4px solid var(--success);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-top: 20px;
+  }
+  .key-actions h3 { color: var(--success); margin-top: 0; }
+  .key-actions ol { padding-left: 22px; }
+  .key-actions li { margin-bottom: 8px; }
+  .speaker-info {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 16px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+  }
+  .speaker-info .avatar {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4em; font-weight: bold;
+  }
+  .speaker-info .details { flex: 1; }
+  .speaker-info .name { font-weight: 700; font-size: 1.1em; }
+  .speaker-info .role { color: var(--muted); font-size: 0.9em; }
+
+  /* Quiz */
+  .quiz-intro {
+    text-align: center;
+    padding: 30px;
+    background: var(--card);
+    border-radius: 12px;
+    margin-bottom: 30px;
+  }
+  .quiz-intro h2 { margin-bottom: 10px; }
+  .quiz-intro p { color: var(--muted); }
+  .score-bar {
+    background: #222;
+    border-radius: 20px;
+    height: 12px;
+    margin: 20px 0;
+    overflow: hidden;
+  }
+  .score-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--success));
+    border-radius: 20px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .score-text {
+    text-align: center;
+    font-size: 1.1em;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  .question-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    transition: border 0.3s;
+    border: 2px solid transparent;
+  }
+  .question-card.correct { border-color: var(--success); }
+  .question-card.wrong { border-color: var(--wrong); }
+  .question-card .q-number {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .question-card .q-text {
+    font-size: 1.05em;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    padding: 12px 16px;
+    border: 2px solid #333;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .option:hover { border-color: var(--accent); background: rgba(233,69,96,0.08); }
+  .option.selected { border-color: var(--accent); background: rgba(233,69,96,0.15); }
+  .option.correct-answer { border-color: var(--success); background: rgba(46,204,113,0.15); }
+  .option.wrong-answer { border-color: var(--wrong); background: rgba(231,76,60,0.15); }
+  .option .letter {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: #333;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85em;
+    flex-shrink: 0;
+  }
+  .option.correct-answer .letter { background: var(--success); color: #fff; }
+  .option.wrong-answer .letter { background: var(--wrong); color: #fff; }
+  .option.disabled { pointer-events: none; opacity: 0.7; }
+  .explanation {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    font-size: 0.9em;
+    color: var(--muted);
+    display: none;
+  }
+  .btn-check {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), #c0392b);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1em;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 30px;
+    transition: transform 0.2s;
+  }
+  .btn-check:hover { transform: scale(1.02); }
+  .btn-check:active { transform: scale(0.98); }
+  .result-banner {
+    text-align: center;
+    padding: 30px;
+    background: var(--card);
+    border-radius: 12px;
+    margin-top: 30px;
+    display: none;
+  }
+  .result-banner h2 { font-size: 2em; margin-bottom: 10px; }
+  .result-banner .emoji { font-size: 3em; margin-bottom: 10px; }
+
+  /* Prompts */
+  .prompt-card {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .prompt-card h3 {
+    color: #58a6ff;
+    margin-bottom: 14px;
+    font-size: 1.1em;
+  }
+  .prompt-card .prompt-label {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 0.75em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .prompt-card .webinar-badge {
+    display: inline-block;
+    background: var(--accent2);
+    color: #7ec8e3;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 0.75em;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+  .prompt-text {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #c9d1d9;
+    position: relative;
+  }
+  .prompt-text .var {
+    color: #ffa657;
+    font-weight: 600;
+  }
+  .prompt-note {
+    margin-top: 10px;
+    font-size: 0.85em;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: #30363d;
+    border: none;
+    color: #c9d1d9;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8em;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .copy-btn:hover { background: #484f58; }
+  .copy-btn.copied { background: var(--success); color: #fff; }
+
+  @media (max-width: 600px) {
+    .tabs { flex-wrap: wrap; }
+    .tab { font-size: 0.8em; padding: 10px 6px; }
+    header h1 { font-size: 1.5em; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Power Hub Zug</h1>
+  <p>Webinar Summaries & Quizzes — April 2026</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('summary1')">LinkedIn</div>
+    <div class="tab" onclick="showTab('summary2')">AI Job Search</div>
+    <div class="tab" onclick="showTab('prompts')">Prompts</div>
+    <div class="tab" onclick="showTab('quiz-ru')">Quiz RU</div>
+    <div class="tab" onclick="showTab('quiz-en')">Quiz EN</div>
+  </div>
+
+  <!-- ====== SUMMARY 1: LinkedIn ====== -->
+  <div id="summary1" class="tab-content active">
+    <div class="speaker-info">
+      <div class="avatar">МД</div>
+      <div class="details">
+        <div class="name">Мария Дворникова</div>
+        <div class="role">HR-специалист, Power Hub Zug | LinkedIn for Job Search & Networking | 13.04.2026</div>
+      </div>
+    </div>
+
+    <div class="summary-section">
+      <h2>1. Маркетинговый ресёрч</h2>
+      <ul>
+        <li>Найти <strong>10 вакансий</strong> по своему направлению</li>
+        <li>Сгруппировать требуемые скиллы по кластерам</li>
+        <li>Определить ключевые слова работодателей</li>
+        <li>Лучше сделать вручную (1-1.5 часа), чем только через ChatGPT</li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>2. Мета CV — знай свои достижения</h2>
+      <ul>
+        <li>У вас может быть 2-4 профессиональных профиля</li>
+        <li>Достижения в <strong>числовом выражении</strong></li>
+        <li>LinkedIn-профиль = сокращённая версия CV</li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>3. Регистрация и настройка</h2>
+      <ul>
+        <li><strong>Email:</strong> основной давний (LinkedIn подтянет контакты)</li>
+        <li><strong>Индустрия:</strong> ваша профессия, НЕ индустрия компании</li>
+        <li><strong>Локация:</strong> ближайший крупный город или "Zürich Greater Area"</li>
+        <li><strong>2 языка:</strong> английский + немецкий профиль обязательно</li>
+        <li><strong>URL:</strong> кастомизировать (имя-фамилия)</li>
+        <li><strong>Верификация ID</strong></li>
+      </ul>
+      <div class="highlight">Не трогайте Data Privacy — оставьте профиль открытым! Отключите "Share job changes" пока настраиваете.</div>
+    </div>
+
+    <div class="summary-section">
+      <h2>4. Фотография</h2>
+      <ul>
+        <li>Профессиональная, светлая (не с пляжа/вечеринки)</li>
+        <li>Можно сделать дома на автосъёмке</li>
+        <li>Есть инструмент оценки фото (competence, likability)</li>
+        <li>На мероприятиях Power Hub бывает фотограф</li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>5. Headline (заголовок)</h2>
+      <ul>
+        <li><strong>220 символов</strong> под вашим именем</li>
+        <li>Квинтэссенция опыта + ключевые слова</li>
+        <li>Рекрутер видит headline в выборке — это триггер клика</li>
+        <li>ChatGPT может сгенерировать варианты</li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>6. Summary (About)</h2>
+      <ul>
+        <li>Первые <strong>3 строки — самое важное</strong> (до кнопки "More")</li>
+        <li>Reverse prompting: попросите ChatGPT быть промт-инженером</li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>7. Experience — XYZ формула</h2>
+      <ul>
+        <li><strong>Action verb + Achievement (числа) + Through (как)</strong></li>
+        <li>Пример: "Hired 60+ IT professionals through proactive sourcing"</li>
+        <li>3 bullet points на каждое место работы</li>
+        <li>Тайтлы адаптировать под рынок</li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>8. Skills & Endorsements</h2>
+      <ul>
+        <li>Можно добавить до <strong>100 скиллов</strong></li>
+        <li>Выберите 5 топовых → попросите коллег endorsement</li>
+        <li>Больше endorsements = выше в выборке</li>
+        <li>Просите и давайте рекомендации</li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>9. Контент и алгоритм</h2>
+      <ul>
+        <li>Минимум <strong>2 поста в неделю</strong></li>
+        <li>Селфи/фото &gt; просто текст</li>
+        <li>Комментировать рекрутеров и hiring managers</li>
+        <li>Заканчивать посты вопросом</li>
+        <li>Функция schedule for later</li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>10. Поиск работы</h2>
+      <ul>
+        <li><strong>Прямой:</strong> Jobs в LinkedIn — ВСЕГДА подавайтесь (даже если 500 аппликантов)</li>
+        <li><strong>Непрямой через Google:</strong> <code>site:linkedin.com/jobs/ "title" city</code></li>
+        <li>Google ищет по всему тексту вакансии (LinkedIn — нет)</li>
+      </ul>
+      <div class="highlight">70-80% вакансий НЕ публикуются в открытом доступе. Рекрутеры ищут сами!</div>
+    </div>
+
+    <div class="summary-section">
+      <h2>11. Current Position & Premium</h2>
+      <ul>
+        <li>НЕ ставить Career Break — LinkedIn понижает выдачу</li>
+        <li>Оставить последнюю позицию + пометить job search</li>
+        <li>Premium: 300 символов в connection request, больше коннектов</li>
+        <li>Не добавлять 100+ людей в день — заблокируют</li>
+      </ul>
+    </div>
+
+    <div class="key-actions">
+      <h3>Ключевые действия (сделать сразу)</h3>
+      <ol>
+        <li>Кастомизировать URL профиля</li>
+        <li>Сделать headline с ключевыми словами</li>
+        <li>Добавить 5+ скиллов и попросить endorsement</li>
+        <li>Создать профиль на двух языках (EN + DE)</li>
+        <li>Не трогать Data Privacy настройки</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ====== SUMMARY 2: AI Job Search ====== -->
+  <div id="summary2" class="tab-content">
+    <div class="speaker-info">
+      <div class="avatar">К</div>
+      <div class="details">
+        <div class="name">Катерина</div>
+        <div class="role">UBS, участница Capacity | AI for Job Search in Switzerland | 14.04.2026</div>
+      </div>
+    </div>
+
+    <div class="summary-section">
+      <h2>О спикере</h2>
+      <ul>
+        <li>1000+ заявок, 607+ мотивационных писем, 70+ интервью</li>
+        <li>Работает в UBS (сначала временный, потом постоянный контракт)</li>
+        <li>После первой работы получила 3 оффера на выбор</li>
+      </ul>
+      <div class="highlight">"Output is only as good as your input" — чем лучше промт, тем лучше результат.</div>
+    </div>
+
+    <div class="summary-section">
+      <h2>1. Cover Letter с AI</h2>
+      <ul>
+        <li>Опишите себя (2-3 параграфа) — один раз</li>
+        <li>Описание + промт + job description = письмо за <strong>2-3 минуты</strong></li>
+        <li>ОБЯЗАТЕЛЬНО читайте и корректируйте вручную</li>
+      </ul>
+      <h3>Ошибки</h3>
+      <ul>
+        <li>Литературный язык ("in my tenure", "strict adherence") — сразу видно AI</li>
+        <li>Если вы так не говорите — не пишите</li>
+        <li>Команды: "simplify", "humanize", "avoid literary language"</li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>2. CV Bullet Points — XYZ</h2>
+      <ul>
+        <li>Украинский стиль = список задач</li>
+        <li>Швейцарский = <strong>ДОСТИЖЕНИЯ</strong></li>
+        <li>Формула: <strong>Accomplished X, measured by Y, by doing Z</strong></li>
+        <li>Измерять можно ВСЁ: satisfaction 100%, 0 complaints</li>
+      </ul>
+      <div class="highlight">"Брехать не нужно, но приукрасить можно и нужно"</div>
+    </div>
+
+    <div class="summary-section">
+      <h2>3. Два стандарта CV</h2>
+      <ul>
+        <li><strong>Американский</strong> (Google, Amazon): чёрно-белый, без фото</li>
+        <li><strong>Швейцарский:</strong> с дизайном, с фото (Canva)</li>
+        <li>Рекомендация: иметь <strong>3-5 готовых CV</strong> под разные направления</li>
+        <li>Ресурс: CV DACH Region от Uni St. Gallen</li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>4. ATS — обход системы</h2>
+      <ul>
+        <li>Keyword analysis через AI → ключевые слова в CV</li>
+        <li>White-on-white текст (размер 0.5-1) — <strong>на свой риск!</strong></li>
+        <li>Не ставить в начало документа</li>
+        <li>Target schools список белым текстом</li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>5. Simplify Jobs (Chrome Extension)</h2>
+      <ul>
+        <li>Автозаполняет формы Workday, Greenhouse, Bamboo HR, Taleo</li>
+        <li>Один раз профиль → потом всё автоматически</li>
+        <li>Создаёт Harvard-style CV</li>
+        <li>Бесплатная версия достаточна</li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>6. STAR формат для интервью</h2>
+      <ul>
+        <li>Situation → Task → Action → Result</li>
+        <li>AI генерирует примеры → мозг начинает думать в STAR</li>
+        <li>Ситуации НЕ выдумывать, адаптировать свои реальные</li>
+      </ul>
+      <div class="highlight">В Швейцарии на вопрос "Ходите на интервью к другим?" — ВСЕГДА отвечать НЕТ. Спикер завалила ~10 интервью из-за честного ответа.</div>
+    </div>
+
+    <div class="summary-section">
+      <h2>7. Профессиональное фото через AI</h2>
+      <ul>
+        <li>Взять фото где смеётесь, прямо в камеру</li>
+        <li>AI меняет одежду и фон</li>
+        <li>Инструменты: GUA (~5 CHF), Johnny (~15 USD), ChatGPT</li>
+      </ul>
+    </div>
+
+    <div class="summary-section">
+      <h2>8. Arbeitszeugnis / Reference Letter</h2>
+      <ul>
+        <li>В Швейцарии нужен на <strong>КАЖДЫЙ</strong> опыт работы</li>
+        <li>Сгенерировать через AI → отправить на подпись бывшим коллегам</li>
+        <li>Если компания отказывает — хотя бы подтверждение периода работы</li>
+      </ul>
+      <div class="highlight">"Через неудобно, через стыдно — пошли, попросили. Получите первую швейцарскую зарплату, и вам всё будет всё равно."</div>
+    </div>
+
+    <div class="key-actions">
+      <h3>Ключевые действия</h3>
+      <ol>
+        <li>Описать себя для AI (2-3 параграфа)</li>
+        <li>Переписать bullet points по формуле XYZ</li>
+        <li>Keyword analysis + ключевые слова в CV</li>
+        <li>Установить Simplify Jobs</li>
+        <li>Подготовить STAR-ответы через AI</li>
+        <li>Профессиональное фото через AI</li>
+        <li>Собрать reference letters на все опыты</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ====== PROMPTS ====== -->
+  <div id="prompts" class="tab-content">
+
+    <div class="summary-section" style="border-left-color: #58a6ff; margin-bottom: 30px;">
+      <h2 style="color: #58a6ff;">AI Prompts from Both Webinars</h2>
+      <p style="color: var(--muted);">All prompts shown on slides during the webinars. Replace <span style="color:#ffa657;">[highlighted parts]</span> with your own information.</p>
+    </div>
+
+    <!-- PROMPT 1: Headline -->
+    <div class="prompt-card">
+      <span class="prompt-label">Prompt</span>
+      <span class="webinar-badge">Webinar 1 — Maria Dvornikova</span>
+      <h3>LinkedIn Headline Generator</h3>
+      <div class="prompt-text" id="p1">
+        <button class="copy-btn" onclick="copyPrompt('p1')">Copy</button>Act as a career branding expert. Create a compelling LinkedIn headline for me. Highlight my <span class="var">[years of experience]</span> in <span class="var">[your field, e.g., Talent Acquisition / HR]</span>, my expertise in <span class="var">[key skills, e.g., recruitment, employer branding, HR administration]</span>, and my value proposition of <span class="var">[impact you bring, e.g., connecting talent with opportunities, reducing time-to-hire, inspiring people]</span>. The tone should be [professional / inspiring / approachable / bold]. Provide 5 different headline options that are concise (under 220 characters), impactful, and SEO optimized for LinkedIn search.</div>
+    </div>
+
+    <!-- PROMPT 2: Summary / About -->
+    <div class="prompt-card">
+      <span class="prompt-label">Prompt</span>
+      <span class="webinar-badge">Webinar 1 — Maria Dvornikova</span>
+      <h3>LinkedIn Summary / About (Reverse Prompting)</h3>
+      <div class="prompt-text" id="p2">
+        <button class="copy-btn" onclick="copyPrompt('p2')">Copy</button>Act as a prompt engineer. What prompt should I ask you to create for me a professional and reachable by recruiters summary for LinkedIn?</div>
+      <p class="prompt-note">Use this to get ChatGPT to generate the optimal prompt for YOUR summary. Then use the generated prompt.</p>
+    </div>
+
+    <!-- PROMPT 2b: Summary Best Prompt -->
+    <div class="prompt-card">
+      <span class="prompt-label">Prompt</span>
+      <span class="webinar-badge">Webinar 1 — Maria Dvornikova</span>
+      <h3>LinkedIn Summary — Best Prompt to Use</h3>
+      <div class="prompt-text" id="p2b">
+        <button class="copy-btn" onclick="copyPrompt('p2b')">Copy</button>Act as an expert LinkedIn branding strategist and recruiter specializing in <span class="var">[HR and talent]</span>.
+
+Create a compelling, professional, and approachable LinkedIn "About" section that attracts recruiters.
+
+Context about me:
+- I am a <span class="var">[Talent Attraction Specialist with 9+ years of experience in recruitment, HR Business...]</span>
+- <span class="var">[Add your key achievements, skills, industries, what you're passionate about]</span>
+
+The summary should:
+- Be under 2600 characters
+- Start with a strong hook in the first 3 lines (visible before "See more")
+- Include relevant keywords for SEO
+- End with a call-to-action</div>
+    </div>
+
+    <!-- PROMPT 3: LinkedIn Posts -->
+    <div class="prompt-card">
+      <span class="prompt-label">Prompt</span>
+      <span class="webinar-badge">Webinar 1 — Maria Dvornikova</span>
+      <h3>LinkedIn Post Template</h3>
+      <div class="prompt-text" id="p3">
+        <button class="copy-btn" onclick="copyPrompt('p3')">Copy</button>You are a professional LinkedIn content writer. Write a LinkedIn post that:
+
+Topic: <span class="var">[insert your topic here, e.g., recruitment challenges, HR trends, personal career story]</span>
+Goal: <span class="var">[insert your goal here, e.g., inspire, share knowledge, showcase expertise, attract opportunities]</span>
+Target Audience: <span class="var">[insert audience, e.g., HR professionals, job seekers, hiring managers, international talents]</span>
+Tone: <span class="var">[choose: professional, storytelling, motivational, conversational, thought leadership]</span>
+Style: Short, scannable paragraphs
+Hook in the first 2 lines to catch attention
+Use 2-4 relevant emojis (optional)
+End with a call-to-action (e.g., ask a question, invite discussion, encourage comments)
+
+Content Structure:
+Hook: Start with a surprising fact, bold statement, or relatable question
+Story/Insight: Share experience, data, or advice in 2-3 short paragraphs
+Value: Highlight takeaway/lesson or practical tip for the reader
+Engagement: End with a question or invite readers to share their perspective
+
+Keep it under 200 words.
+Use line breaks for readability.
+Avoid jargon; keep it human and authentic.</div>
+    </div>
+
+    <!-- PROMPT 4: Cover Letter -->
+    <div class="prompt-card">
+      <span class="prompt-label">Prompt</span>
+      <span class="webinar-badge">Webinar 2 — Kateryna</span>
+      <h3>Cover Letter / Motivation Letter</h3>
+      <div class="prompt-text" id="p4">
+        <button class="copy-btn" onclick="copyPrompt('p4')">Copy</button>You are <span class="var">[Your Name]</span>, a <span class="var">[former Business Developer / FinTech startup executive]</span> with strong <span class="var">[communication skills and a data-oriented attitude]</span>. <span class="var">[A company named X is a company that you have long admired and I am eager to be a part of its team.]</span> You are a hard-working fast learner who is always willing to go the extra mile for your company and your clients. You have a proven track record of working effectively and creatively to meet goals.
+
+<span class="var">[Add 2-3 paragraphs describing your background, education, key experience, industries, achievements, and what makes you unique for the Swiss market]</span>
+
+Write a tailored motivation letter for the following job opportunity using the structure of three paragraphs: first paragraph: why you are applying to this company; second paragraph: why you are super professional; third paragraph: why you are the best candidate and how the company will benefit from you.
+
+<span class="var">[INSERT JOB DESCRIPTION HERE]</span>
+
+While writing motivation letter, use the words and phrases from the job opportunity description. Add: thank you for considering my application. Let me know if you require more information and I am happy sincerely at the end.
+
+Remember to:
+- Use a formal tone.
+- Avoid overly literary language or rarely used phrases.
+- Stick to straightforward and clear expressions.</div>
+    </div>
+
+    <!-- PROMPT 5: CV Bullet Points -->
+    <div class="prompt-card">
+      <span class="prompt-label">Prompt</span>
+      <span class="webinar-badge">Webinar 2 — Kateryna</span>
+      <h3>CV Bullet Points — XYZ Formula</h3>
+      <div class="prompt-text" id="p5">
+        <button class="copy-btn" onclick="copyPrompt('p5')">Copy</button>My Current/past job position is/was <span class="var">[________]</span> at <span class="var">[________]</span>. My day-to-day task is/was: <span class="var">[________]</span>. Please rewrite it as bullet points using the formula Accomplished [X] as measured by [Y], by doing [Z]. Offer 5 options of the bullet points for each task. Use varied action words and result measuring expressions.</div>
+    </div>
+
+    <!-- PROMPT 6: Keywords Analysis -->
+    <div class="prompt-card">
+      <span class="prompt-label">Prompt</span>
+      <span class="webinar-badge">Webinar 2 — Kateryna</span>
+      <h3>ATS Keywords Analysis (Single Job)</h3>
+      <div class="prompt-text" id="p6">
+        <button class="copy-btn" onclick="copyPrompt('p6')">Copy</button>ANALYSE THE JOB DESCRIPTION AND PROVIDE ME WITH 30 SKILLS AND KEYWORDS ATS AND HR MANAGERS WILL WANT TO SEE BASED ON THE JOB DESCRIPTION. PROVIDE ONLY KEYWORDS SEPARATED WITH COMA, NO EXPLANATION NEEDED.
+THE JOB DESCRIPTION:
+
+<span class="var">[INSERT JOB DESCRIPTION HERE]</span></div>
+    </div>
+
+    <!-- PROMPT 7: Keywords Extended -->
+    <div class="prompt-card">
+      <span class="prompt-label">Prompt</span>
+      <span class="webinar-badge">Webinar 2 — Kateryna</span>
+      <h3>ATS Keywords — Extended Industry Analysis</h3>
+      <div class="prompt-text" id="p7">
+        <button class="copy-btn" onclick="copyPrompt('p7')">Copy</button>I am about to start my new job hunt. My target companies are <span class="var">[Zurich-based best Banks, global Asset management companies which has offices in Zurich (for example Blackrock, Vanguard, LGT CP and others), hedge funds, quantum hedge funds, private equity investors, VC investors, Insurance and reinsurance companies, International software companies like AWS, Google, Meta, Microsoft, Siemens]</span>.
+
+My target roles will be <span class="var">[QA Engineer, Project manager, Client relationship manager, KYC AML Specialist, client onboarding specialist, Key Account manager]</span>. So the profession is related to <span class="var">[working with client data, documents and also operations manager and business manager]</span>.
+
+For more context I will provide you with my last two companies and responsibilities there:
+<span class="var">[Copypaste from LinkedIn/CV]</span>
+
+Please help me create a list of 70 keywords for the CV which typically ATS systems will want to see in my CV for the above mentioned roles in the above mentioned companies.</div>
+    </div>
+
+    <!-- PROMPT 8: Target Schools -->
+    <div class="prompt-card">
+      <span class="prompt-label">Prompt</span>
+      <span class="webinar-badge">Webinar 2 — Kateryna</span>
+      <h3>ATS — Target Schools List</h3>
+      <div class="prompt-text" id="p8">
+        <button class="copy-btn" onclick="copyPrompt('p8')">Copy</button>I am about to start my new job hunt. My goal are <span class="var">[Zurich based best Banks, global Asset management companies which has offices in Zurich (for example Blackrock, Vanguard, LGT CP and others), hedge funds, private equity investors, VC investors, Insurance and reinsurance companies, International software companies like AWS, Google, Meta, Microsoft, Industrial: ABB, siemens etc]</span>. Please list the possible target schools for such companies.
+
+20 in Switzerland
+30 within EU
+and 20 from US
+
+Please group them from most prestigious to less prestigious.</div>
+      <p class="prompt-note">Use the result as white-on-white text in your CV (font size 0.5-1, white color). This is a controversial technique — use at your own risk!</p>
+    </div>
+
+    <!-- PROMPT 9: STAR Interview -->
+    <div class="prompt-card">
+      <span class="prompt-label">Prompt</span>
+      <span class="webinar-badge">Webinar 2 — Kateryna</span>
+      <h3>Interview Preparation — STAR Format</h3>
+      <div class="prompt-text" id="p9">
+        <button class="copy-btn" onclick="copyPrompt('p9')">Copy</button>I WANT YOU TO ACT AS AN interview coach. I'm interviewing for this <span class="var">[role________]</span> position at <span class="var">[company________]</span>. Can you create a table of frequently asked situational, behavioral, and open-ended interview questions a recruiter may ask me? Can you provide answers in STAR format?
+
+I AM ADDING FULL JOB DESCRIPTION FOR MORE CONTEXT:
+
+<span class="var">[INSERT JOB DESCRIPTION HERE]</span></div>
+      <p class="prompt-note">Sometimes just reading those examples helps your brain switch into STAR format thinking.</p>
+    </div>
+
+    <!-- PROMPT 10: Reference Letter -->
+    <div class="prompt-card">
+      <span class="prompt-label">Prompt</span>
+      <span class="webinar-badge">Webinar 2 — Kateryna</span>
+      <h3>Arbeitszeugnis / Reference Letter</h3>
+      <div class="prompt-text" id="p10">
+        <button class="copy-btn" onclick="copyPrompt('p10')">Copy</button>Привіт, допоможи мне створити проект рекомендаційного листа відповідно до швейцарського стандарту Certificat de travail.
+
+Ось інструкції для рекомендаційного листа / Certificat de travail за швейцарськими стандартами (для рекомендаційних листів/сертифікатів):
+
+Відомості, які повинні бути включені:
+1. Назва компанії або підприємства
+2. Дата народження та ПІБ працівника
+3. Посада і тривалість роботи
+4. Детальний опис обов'язків та завдань
+5. Оцінка виконання роботи та поведінки
+6. Причина завершення роботи (опціонально)
+7. Побажання на майбутнє
+
+Дані працівника:
+- ПІБ: <span class="var">[________]</span>
+- Дата народження: <span class="var">[________]</span>
+- Посада: <span class="var">[________]</span>
+- Компанія: <span class="var">[________]</span>
+- Період роботи: <span class="var">[________]</span>
+- Короткий опис завдань: <span class="var">[________]</span>
+- Досягнення під час роботи: <span class="var">[________]</span>
+
+Якою мовою: <span class="var">[англійська / німецька]</span></div>
+      <p class="prompt-note">Send the generated letter to your former colleague or employer for their signature. They usually just review and sign it.</p>
+    </div>
+
+  </div>
+
+  <!-- ====== QUIZ RU ====== -->
+  <div id="quiz-ru" class="tab-content">
+    <div class="quiz-intro">
+      <h2>Квиз: LinkedIn & AI для поиска работы</h2>
+      <p>20 вопросов по материалам обоих вебинаров</p>
+      <div class="score-bar"><div class="score-fill" id="score-fill-ru"></div></div>
+      <div class="score-text" id="score-text-ru">0 / 20</div>
+    </div>
+    <div id="quiz-container-ru"></div>
+    <button class="btn-check" id="btn-check-ru" onclick="checkQuiz('ru')">Проверить ответы</button>
+    <div class="result-banner" id="result-ru"></div>
+  </div>
+
+  <!-- ====== QUIZ EN ====== -->
+  <div id="quiz-en" class="tab-content">
+    <div class="quiz-intro">
+      <h2>Quiz: LinkedIn & AI for Job Search</h2>
+      <p>20 questions based on both webinars</p>
+      <div class="score-bar"><div class="score-fill" id="score-fill-en"></div></div>
+      <div class="score-text" id="score-text-en">0 / 20</div>
+    </div>
+    <div id="quiz-container-en"></div>
+    <button class="btn-check" id="btn-check-en" onclick="checkQuiz('en')">Check Answers</button>
+    <div class="result-banner" id="result-en"></div>
+  </div>
+</div>
+
+<script>
+const quizRU = [
+  {q:"Сколько активных пользователей LinkedIn в Швейцарии?", o:["1,5 млн","3 млн","4,5 млн","7 млн"], a:2},
+  {q:"Какой процент вакансий НЕ публикуется в открытом доступе?", o:["20-30%","40-50%","70-80%","90-95%"], a:2},
+  {q:"Какую локацию лучше указать в LinkedIn?", o:["Точный адрес","Маленький посёлок","Ближайший крупный город","Страну без города"], a:2},
+  {q:"Сколько символов доступно в headline?", o:["120","160","220","300"], a:2},
+  {q:"Что нужно сделать ПЕРЕД обновлением профиля?", o:["Купить Premium","Маркетинговый ресёрч: 10 вакансий + ключевые слова","Добавить 500 контактов","Написать 10 постов"], a:1},
+  {q:"Формула XYZ для опыта — это:", o:["eXperience + Years + Zone","Action verb + Achievement + Through","eXpert + Your skills + Zero gaps","X позиций + Y лет + Z компаний"], a:1},
+  {q:"Сколько скиллов можно добавить в LinkedIn?", o:["10","25","50","100"], a:3},
+  {q:"Зачем создавать профиль на двух языках (EN + DE)?", o:["Красивее","Рекрутеры ищут на разных языках","LinkedIn требует","Для Premium бесплатно"], a:1},
+  {q:"Сколько постов в неделю рекомендуется публиковать?", o:["1 в месяц","Минимум 2 в неделю","1 в день","5 в неделю"], a:1},
+  {q:"Стоит ли подаваться, если уже 500 аппликантов?", o:["Нет","Да, многие нерелевантны","Только с Premium","Только первые 24 часа"], a:1},
+  {q:"Что ставить в Current Position без работы?", o:["Career Break","Unemployed","Последнюю позицию + job search","Ничего"], a:2},
+  {q:"Как искать вакансии через Google?", o:["\"работа в Цюрихе\"","site:linkedin.com/jobs/ \"title\" city","Только через LinkedIn","Через Google Maps"], a:1},
+  {q:"Сколько заявок подала Катерина за время поиска?", o:["100+","500+","1000+","2000+"], a:2},
+  {q:"Какой формат ответов ожидают на интервью в Швейцарии?", o:["Свободный рассказ","STAR формат","Краткий ответ да/нет","Список достижений"], a:1},
+  {q:"Что отвечать на 'Ходите на интервью к другим компаниям?'", o:["Да, конечно","Нет, только к вам","Зависит от ситуации","Не отвечать"], a:1},
+  {q:"Какой стиль CV для Google/Amazon?", o:["Швейцарский с дизайном","Американский чёрно-белый","Любой","Европейский с фото"], a:1},
+  {q:"Что такое Simplify Jobs?", o:["Сайт вакансий","Chrome extension для автозаполнения форм","AI для написания CV","Социальная сеть"], a:1},
+  {q:"Arbeitszeugnis в Швейцарии нужен:", o:["Только с последней работы","На каждый опыт работы","Только для банков","Не обязательно"], a:1},
+  {q:"Что важнее всего в первых 3 строках Summary?", o:["Список работ","Самая важная информация","Контакты","Цитата"], a:1},
+  {q:"Какой email использовать при регистрации LinkedIn?", o:["Новый","Рабочий текущий","Основной давний","Не важно"], a:2}
+];
+
+const quizEN = [
+  {q:"How many active LinkedIn users are in Switzerland?", o:["1.5M","3M","4.5M","7M"], a:2},
+  {q:"What percentage of jobs are NOT publicly posted?", o:["20-30%","40-50%","70-80%","90-95%"], a:2},
+  {q:"What location should you set on LinkedIn?", o:["Exact address","Small village","Nearest major economic center","Country only"], a:2},
+  {q:"How many characters are available in the headline?", o:["120","160","220","300"], a:2},
+  {q:"What should you do BEFORE updating your profile?", o:["Buy Premium","Market research: 10 jobs + extract keywords","Add 500 contacts","Write 10 posts"], a:1},
+  {q:"The XYZ formula for experience is:", o:["eXperience + Years + Zone","Action verb + Achievement + Through","eXpert + Your skills + Zero gaps","X positions + Y years + Z companies"], a:1},
+  {q:"How many skills can you add to LinkedIn?", o:["10","25","50","100"], a:3},
+  {q:"Why create a profile in two languages (EN + DE)?", o:["Looks better","Recruiters search in different languages","LinkedIn requires it","Free Premium access"], a:1},
+  {q:"How many posts per week are recommended?", o:["1 per month","At least 2 per week","1 per day","5 per week"], a:1},
+  {q:"Should you apply if there are already 500 applicants?", o:["No","Yes, many are irrelevant","Only with Premium","Only in first 24 hours"], a:1},
+  {q:"What to put as Current Position if unemployed?", o:["Career Break","Unemployed","Last position + mark as job searching","Nothing"], a:2},
+  {q:"How to search jobs via Google?", o:["\"job in Zurich\"","site:linkedin.com/jobs/ \"title\" city","Only through LinkedIn","Via Google Maps"], a:1},
+  {q:"How many applications did Kateryna submit?", o:["100+","500+","1000+","2000+"], a:2},
+  {q:"What interview answer format do Swiss companies expect?", o:["Free narrative","STAR format","Brief yes/no","List of achievements"], a:1},
+  {q:"Answer to 'Are you interviewing at other companies?'", o:["Yes, of course","No, only with you","Depends","Don't answer"], a:1},
+  {q:"What CV style for Google/Amazon?", o:["Swiss with design","American black & white","Any style","European with photo"], a:1},
+  {q:"What is Simplify Jobs?", o:["Job board","Chrome extension for auto-filling forms","AI for writing CVs","Social network"], a:1},
+  {q:"Arbeitszeugnis in Switzerland is needed:", o:["Only from last job","For every work experience","Only for banks","Not mandatory"], a:1},
+  {q:"What matters most in the first 3 lines of Summary?", o:["Job list","Most important information","Contact details","A quote"], a:1},
+  {q:"What email to use when registering on LinkedIn?", o:["New one","Current work email","Main long-standing email","Doesn't matter"], a:2}
+];
+
+function buildQuiz(lang, data) {
+  const container = document.getElementById(`quiz-container-${lang}`);
+  let html = '';
+  const letters = ['A','B','C','D'];
+  data.forEach((item, i) => {
+    html += `<div class="question-card" id="qcard-${lang}-${i}">
+      <div class="q-number">${lang === 'ru' ? 'Вопрос' : 'Question'} ${i+1}</div>
+      <div class="q-text">${item.q}</div>
+      <div class="options">`;
+    item.o.forEach((opt, j) => {
+      html += `<div class="option" id="opt-${lang}-${i}-${j}" onclick="selectOption('${lang}',${i},${j})">
+        <div class="letter">${letters[j]}</div>
+        <span>${opt}</span>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  container.innerHTML = html;
+}
+
+const selected = {ru: {}, en: {}};
+
+function selectOption(lang, q, o) {
+  const data = lang === 'ru' ? quizRU : quizEN;
+  data[q].o.forEach((_, j) => {
+    document.getElementById(`opt-${lang}-${q}-${j}`).classList.remove('selected');
+  });
+  document.getElementById(`opt-${lang}-${q}-${o}`).classList.add('selected');
+  selected[lang][q] = o;
+}
+
+function checkQuiz(lang) {
+  const data = lang === 'ru' ? quizRU : quizEN;
+  let score = 0;
+  data.forEach((item, i) => {
+    const card = document.getElementById(`qcard-${lang}-${i}`);
+    const sel = selected[lang][i];
+    item.o.forEach((_, j) => {
+      const el = document.getElementById(`opt-${lang}-${i}-${j}`);
+      el.classList.add('disabled');
+      el.classList.remove('selected');
+      if (j === item.a) el.classList.add('correct-answer');
+      if (sel === j && j !== item.a) el.classList.add('wrong-answer');
+    });
+    if (sel === item.a) { score++; card.classList.add('correct'); }
+    else { card.classList.add('wrong'); }
+  });
+
+  const pct = Math.round((score / data.length) * 100);
+  document.getElementById(`score-fill-${lang}`).style.width = pct + '%';
+  document.getElementById(`score-text-${lang}`).textContent = `${score} / ${data.length} (${pct}%)`;
+
+  const banner = document.getElementById(`result-${lang}`);
+  banner.style.display = 'block';
+  let emoji = pct >= 90 ? '🏆' : pct >= 70 ? '👏' : pct >= 50 ? '💪' : '📚';
+  let msg = lang === 'ru'
+    ? (pct >= 90 ? 'Отлично! Вы отлично усвоили материал!' : pct >= 70 ? 'Хороший результат!' : pct >= 50 ? 'Неплохо, но стоит повторить.' : 'Рекомендуем пересмотреть материал.')
+    : (pct >= 90 ? 'Excellent! You mastered the material!' : pct >= 70 ? 'Good result!' : pct >= 50 ? 'Not bad, but worth reviewing.' : 'We recommend reviewing the material.');
+  banner.innerHTML = `<div class="emoji">${emoji}</div><h2>${score}/${data.length}</h2><p>${msg}</p>`;
+
+  document.getElementById(`btn-check-${lang}`).style.display = 'none';
+  banner.scrollIntoView({behavior: 'smooth'});
+}
+
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const tabs = document.querySelectorAll('.tab');
+  const ids = ['summary1','summary2','prompts','quiz-ru','quiz-en'];
+  tabs[ids.indexOf(id)].classList.add('active');
+}
+
+function copyPrompt(id) {
+  const el = document.getElementById(id);
+  const text = el.innerText.replace('Copy','').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = el.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+buildQuiz('ru', quizRU);
+buildQuiz('en', quizEN);
+</script>
+
+</body>
+</html>
