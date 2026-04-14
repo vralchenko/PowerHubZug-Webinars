@@ -888,46 +888,52 @@ function buildQuiz(lang, data) {
 
 const selected = {ru: {}, en: {}};
 
+const answered = {ru: {}, en: {}};
+const scores = {ru: 0, en: 0};
+
 function selectOption(lang, q, o) {
-  const data = lang === 'ru' ? quizRU : quizEN;
-  data[q].o.forEach((_, j) => {
-    document.getElementById(`opt-${lang}-${q}-${j}`).classList.remove('selected');
-  });
-  document.getElementById(`opt-${lang}-${q}-${o}`).classList.add('selected');
+  if (answered[lang][q]) return;
+  answered[lang][q] = true;
   selected[lang][q] = o;
+
+  const data = lang === 'ru' ? quizRU : quizEN;
+  const card = document.getElementById(`qcard-${lang}-${q}`);
+  const isCorrect = o === data[q].a;
+
+  data[q].o.forEach((_, j) => {
+    const el = document.getElementById(`opt-${lang}-${q}-${j}`);
+    el.classList.add('disabled');
+    if (j === data[q].a) el.classList.add('correct-answer');
+    if (j === o && !isCorrect) el.classList.add('wrong-answer');
+  });
+
+  if (isCorrect) { scores[lang]++; card.classList.add('correct'); }
+  else { card.classList.add('wrong'); }
+
+  const total = data.length;
+  const answeredCount = Object.keys(answered[lang]).length;
+  const pct = Math.round((scores[lang] / total) * 100);
+  document.getElementById(`score-fill-${lang}`).style.width = (scores[lang] / total * 100) + '%';
+  document.getElementById(`score-text-${lang}`).textContent = `${scores[lang]} / ${total}`;
+
+  if (answeredCount === total) {
+    const banner = document.getElementById(`result-${lang}`);
+    banner.style.display = 'block';
+    let emoji = pct >= 90 ? '🏆' : pct >= 70 ? '👏' : pct >= 50 ? '💪' : '📚';
+    let msg = lang === 'ru'
+      ? (pct >= 90 ? 'Отлично! Вы отлично усвоили материал!' : pct >= 70 ? 'Хороший результат!' : pct >= 50 ? 'Неплохо, но стоит повторить.' : 'Рекомендуем пересмотреть материал.')
+      : (pct >= 90 ? 'Excellent! You mastered the material!' : pct >= 70 ? 'Good result!' : pct >= 50 ? 'Not bad, but worth reviewing.' : 'We recommend reviewing the material.');
+    banner.innerHTML = `<div class="emoji">${emoji}</div><h2>${scores[lang]}/${total} (${pct}%)</h2><p>${msg}</p>`;
+    document.getElementById(`btn-check-${lang}`).style.display = 'none';
+    banner.scrollIntoView({behavior: 'smooth'});
+  }
 }
 
 function checkQuiz(lang) {
   const data = lang === 'ru' ? quizRU : quizEN;
-  let score = 0;
   data.forEach((item, i) => {
-    const card = document.getElementById(`qcard-${lang}-${i}`);
-    const sel = selected[lang][i];
-    item.o.forEach((_, j) => {
-      const el = document.getElementById(`opt-${lang}-${i}-${j}`);
-      el.classList.add('disabled');
-      el.classList.remove('selected');
-      if (j === item.a) el.classList.add('correct-answer');
-      if (sel === j && j !== item.a) el.classList.add('wrong-answer');
-    });
-    if (sel === item.a) { score++; card.classList.add('correct'); }
-    else { card.classList.add('wrong'); }
+    if (!answered[lang][i]) selectOption(lang, i, -1);
   });
-
-  const pct = Math.round((score / data.length) * 100);
-  document.getElementById(`score-fill-${lang}`).style.width = pct + '%';
-  document.getElementById(`score-text-${lang}`).textContent = `${score} / ${data.length} (${pct}%)`;
-
-  const banner = document.getElementById(`result-${lang}`);
-  banner.style.display = 'block';
-  let emoji = pct >= 90 ? '🏆' : pct >= 70 ? '👏' : pct >= 50 ? '💪' : '📚';
-  let msg = lang === 'ru'
-    ? (pct >= 90 ? 'Отлично! Вы отлично усвоили материал!' : pct >= 70 ? 'Хороший результат!' : pct >= 50 ? 'Неплохо, но стоит повторить.' : 'Рекомендуем пересмотреть материал.')
-    : (pct >= 90 ? 'Excellent! You mastered the material!' : pct >= 70 ? 'Good result!' : pct >= 50 ? 'Not bad, but worth reviewing.' : 'We recommend reviewing the material.');
-  banner.innerHTML = `<div class="emoji">${emoji}</div><h2>${score}/${data.length}</h2><p>${msg}</p>`;
-
-  document.getElementById(`btn-check-${lang}`).style.display = 'none';
-  banner.scrollIntoView({behavior: 'smooth'});
 }
 
 function showTab(id) {
